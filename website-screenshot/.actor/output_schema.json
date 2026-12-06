@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Website Screenshot Pro output",
+  "description": "One dataset row per URL with a direct screenshot link, plus the image/PDF files in the key-value store.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Screenshots (dataset)",
+      "description": "One row per URL: url, screenshotUrl, format, width, height, status, error.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "files": {
+      "type": "string",
+      "title": "Screenshot files",
+      "description": "List of stored PNG/JPEG/PDF files.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}
