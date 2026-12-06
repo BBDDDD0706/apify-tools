@@ -16,8 +16,8 @@ No API key, no PageSpeed quota, no setup. Paste URLs, press Start, export as CSV
 - **Site owners**: find the pages that hurt your Core Web Vitals first.
 
 ## Pricing — pay only for successful audits
-**$0.02 per audited page** (per device). Pages that fail to load are **not charged**. Platform usage is included, there is no monthly fee.
-100 pages = $2. Set "Maximum cost per run" and the Actor stops cleanly when it is reached.
+**$0.025 per audited page** (per device). Pages that fail to load are **not charged**. Platform usage is included, there is no monthly fee.
+100 pages = $2.50. Set "Maximum cost per run" and the Actor stops cleanly when it is reached.
 
 ## Input
 | Field | What it does |
