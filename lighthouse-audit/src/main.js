@@ -4,8 +4,39 @@
 // audit (pay-per-event); failed audits are free.
 import { Actor, log } from 'apify';
 import { chromium } from 'playwright';
-import lighthouse from 'lighthouse';
-import desktopConfig from 'lighthouse/core/config/desktop-config.js';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const LH_CLI = path.join(path.dirname(require.resolve('lighthouse/package.json')), 'cli', 'index.js');
+
+// Each audit runs in its own Lighthouse CLI process so a timed-out audit is killed cleanly
+// and can never overlap or corrupt the next one.
+async function runLighthouse(url, { port, device, categories, timeoutMs }) {
+    const dir = await mkdtemp(path.join(tmpdir(), 'lh-'));
+    const base = path.join(dir, 'report');
+    const args = [LH_CLI, url, `--port=${port}`, '--output=json', '--output=html', `--output-path=${base}`,
+        `--only-categories=${categories.join(',')}`, '--quiet', '--max-wait-for-load=45000'];
+    if (device === 'desktop') args.push('--preset=desktop');
+    try {
+        await new Promise((resolve, reject) => {
+            const child = spawn(process.execPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+            let err = '';
+            child.stderr.on('data', (d) => { err = (err + d).slice(-2000); });
+            const t = setTimeout(() => { child.kill('SIGKILL'); reject(new Error(`Audit timed out after ${timeoutMs / 1000}s`)); }, timeoutMs);
+            child.on('exit', (code) => { clearTimeout(t); code === 0 ? resolve() : reject(new Error(err.trim().split('\n').pop() || `Lighthouse exited with code ${code}`)); });
+            child.on('error', (e) => { clearTimeout(t); reject(e); });
+        });
+        const json = await readFile(`${base}.report.json`, 'utf8');
+        const html = await readFile(`${base}.report.html`, 'utf8').catch(() => null);
+        return { lhr: JSON.parse(json), json, html };
+    } finally {
+        await rm(dir, { recursive: true, force: true }).catch(() => {});
+    }
+}
 
 const ALL_CATEGORIES = ['performance', 'seo', 'accessibility', 'best-practices'];
 
@@ -29,14 +60,6 @@ function keyFor(url, index, device, ext) {
 
 const score = (c) => (c && typeof c.score === 'number' ? Math.round(c.score * 100) : null);
 const num = (a) => (a && typeof a.numericValue === 'number' ? Math.round(a.numericValue) : null);
-
-function withTimeout(promise, ms) {
-    let t;
-    return Promise.race([
-        promise,
-        new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`Audit timed out after ${ms / 1000}s`)), ms); }),
-    ]).finally(() => clearTimeout(t));
-}
 
 await Actor.init();
 
@@ -91,9 +114,7 @@ for (const url of targets) {
         let browser = null;
         try {
             browser = await launch();
-            const flags = { port, output: ['json', 'html'], logLevel: 'error', onlyCategories: cats, maxWaitForLoad: 45000 };
-            const config = dev === 'desktop' ? desktopConfig : undefined;
-            const result = await withTimeout(lighthouse(url, flags, config), timeoutSecs * 1000);
+            const result = await runLighthouse(url, { port, device: dev, categories: cats, timeoutMs: timeoutSecs * 1000 });
             const lhr = result?.lhr;
             if (!lhr) throw new Error('Lighthouse returned no result');
             if (lhr.runtimeError) throw new Error(`${lhr.runtimeError.code}: ${lhr.runtimeError.message}`);
@@ -123,7 +144,7 @@ for (const url of targets) {
                 fetchTime: lhr.fetchTime,
                 status: 'ok',
             });
-            const [json, html] = Array.isArray(result.report) ? result.report : [result.report, null];
+            const { json, html } = result;
             if (saveHtmlReport && html) {
                 const key = keyFor(url, i, dev, 'html');
                 await store.setValue(key, html, { contentType: 'text/html; charset=utf-8' });
