@@ -1,0 +1,45 @@
+{
+  "title": "Website Screenshot Pro input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "URLs",
+      "type": "array",
+      "description": "Pages to capture. One screenshot per URL.",
+      "editor": "stringList",
+      "prefill": ["https://apify.com", "https://example.com"]
+    },
+    "device": {
+      "title": "Device",
+      "type": "string",
+      "description": "Desktop uses the width/height below. Mobile emulates a phone (390x844, touch, mobile user agent).",
+      "editor": "select",
+      "enum": ["desktop", "mobile", "tablet"],
+      "enumTitles": ["Desktop", "Mobile (phone)", "Tablet"],
+      "default": "desktop"
+    },
+    "width": { "title": "Viewport width (desktop)", "type": "integer", "minimum": 320, "maximum": 3840, "default": 1440, "unit": "px" },
+    "height": { "title": "Viewport height (desktop)", "type": "integer", "minimum": 240, "maximum": 2160, "default": 900, "unit": "px" },
+    "fullPage": { "title": "Full page", "type": "boolean", "description": "Capture the whole scrollable page instead of only the visible area.", "default": true },
+    "format": {
+      "title": "Format",
+      "type": "string",
+      "editor": "select",
+      "enum": ["png", "jpeg", "pdf"],
+      "enumTitles": ["PNG", "JPEG", "PDF (A4, printable)"],
+      "default": "png"
+    },
+    "quality": { "title": "JPEG quality", "type": "integer", "minimum": 10, "maximum": 100, "default": 80 },
+    "selector": { "title": "Element only (CSS selector)", "type": "string", "description": "Optional. Capture only the first element matching this selector.", "editor": "textfield" },
+    "hideSelectors": { "title": "Hide elements (CSS selectors)", "type": "array", "description": "Optional. Elements to hide before capture, e.g. chat widgets.", "editor": "stringList" },
+    "hideCookieBanners": { "title": "Hide common cookie banners", "type": "boolean", "default": true },
+    "scrollToLoad": { "title": "Scroll to load lazy images", "type": "boolean", "description": "Scroll the page to the bottom first so lazy-loaded images appear.", "default": true },
+    "delaySecs": { "title": "Extra wait before capture", "type": "integer", "minimum": 0, "maximum": 30, "default": 1, "unit": "seconds" },
+    "darkMode": { "title": "Prefer dark color scheme", "type": "boolean", "default": false },
+    "timeoutSecs": { "title": "Page load timeout", "type": "integer", "minimum": 5, "maximum": 120, "default": 45, "unit": "seconds" },
+    "maxConcurrency": { "title": "Parallel pages", "type": "integer", "minimum": 1, "maximum": 10, "default": 4 },
+    "proxyConfiguration": { "title": "Proxy", "type": "object", "editor": "proxy", "description": "Optional. Use a proxy if sites block datacenter IPs.", "default": { "useApifyProxy": false } }
+  },
+  "required": ["urls"]
+}

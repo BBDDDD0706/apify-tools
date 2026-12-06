@@ -1,0 +1,27 @@
+{
+  "actorSpecification": 1,
+  "name": "website-screenshot-pro",
+  "title": "Website Screenshot Pro — Bulk Full-Page, Mobile, Element & PDF",
+  "description": "Take screenshots of many web pages at once: full page or viewport, desktop or mobile, a single element, PNG/JPEG/WebP-like quality control or PDF. Hide cookie banners, wait for content, get public image links.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Screenshots",
+          "transformation": { "fields": ["url", "screenshotUrl", "format", "width", "height", "status", "error"] },
+          "display": {
+            "component": "table",
+            "properties": {
+              "screenshotUrl": { "label": "Screenshot", "format": "image" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

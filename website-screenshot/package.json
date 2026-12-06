@@ -1,0 +1,15 @@
+{
+  "name": "website-screenshot-pro",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Bulk website screenshots: full page, element, mobile, PNG/JPEG/PDF.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "apify": "^3.8.0",
+    "playwright": "*"
+  }
+}
