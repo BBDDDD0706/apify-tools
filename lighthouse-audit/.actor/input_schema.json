@@ -1,0 +1,60 @@
+{
+  "title": "Bulk Lighthouse Audit",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "URLs to audit",
+      "type": "array",
+      "description": "Pages to audit. One Lighthouse run per URL (and per device if you pick both). You can paste plain domains; https:// is added for you.",
+      "editor": "stringList",
+      "prefill": ["https://apify.com", "https://example.com"]
+    },
+    "device": {
+      "title": "Device",
+      "type": "string",
+      "description": "Mobile uses Lighthouse's default throttled mobile profile (same as PageSpeed Insights mobile). Both = two audits per URL.",
+      "editor": "select",
+      "enum": ["mobile", "desktop", "both"],
+      "enumTitles": ["Mobile", "Desktop", "Both (2 audits per URL)"],
+      "default": "mobile"
+    },
+    "categories": {
+      "title": "Categories",
+      "type": "array",
+      "description": "Lighthouse categories to score. Fewer categories run slightly faster.",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["performance", "seo", "accessibility", "best-practices"], "enumTitles": ["Performance", "SEO", "Accessibility", "Best practices"] },
+      "default": ["performance", "seo", "accessibility", "best-practices"]
+    },
+    "maxIssues": {
+      "title": "Top issues per page",
+      "type": "integer",
+      "description": "How many failing audits to list per page, worst first.",
+      "minimum": 0,
+      "maximum": 50,
+      "default": 10
+    },
+    "saveHtmlReport": {
+      "title": "Save full HTML report",
+      "type": "boolean",
+      "description": "Store the standard Lighthouse HTML report for each page and return a direct link to it.",
+      "default": true
+    },
+    "saveJsonReport": {
+      "title": "Save raw JSON report",
+      "type": "boolean",
+      "description": "Also store the raw Lighthouse JSON (large). Useful for your own processing.",
+      "default": false
+    },
+    "timeoutSecs": {
+      "title": "Timeout per audit (seconds)",
+      "type": "integer",
+      "description": "An audit that takes longer is marked as failed and is not charged.",
+      "minimum": 30,
+      "maximum": 300,
+      "default": 120
+    }
+  },
+  "required": ["urls"]
+}

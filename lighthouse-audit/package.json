@@ -1,0 +1,14 @@
+{
+  "name": "bulk-lighthouse-audit",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Bulk Lighthouse audits: performance, SEO, accessibility, best-practices scores, Core Web Vitals and top issues per URL.",
+  "main": "src/main.js",
+  "scripts": { "start": "node src/main.js" },
+  "dependencies": {
+    "apify": "^3.8.0",
+    "lighthouse": "12.8.2",
+    "playwright": "*"
+  }
+}

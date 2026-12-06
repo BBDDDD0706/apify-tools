@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Bulk Lighthouse Audit output",
+  "description": "One dataset row per audited URL, and the full HTML/JSON Lighthouse reports in the key-value store.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Scores and issues (dataset)",
+      "description": "url, device, category scores 0-100, Core Web Vitals, top issues, report link, status.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "reports": {
+      "type": "string",
+      "title": "Full reports",
+      "description": "Stored Lighthouse HTML (and optional JSON) reports.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}

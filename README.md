@@ -6,4 +6,5 @@ Apify Store에 올리는 유료(이벤트당 과금) 도구들. 계획: /mnt/pro
 
 | 폴더 | 도구 | 상태 |
 |---|---|---|
-| website-screenshot | Website Screenshot Pro | 코드 완료, 배포 전 |
+| website-screenshot | Website Screenshot Pro (budle-tools/website-screenshot-pro) | 12/7 스토어 공개, $1.50/1,000장 |
+| lighthouse-audit | Bulk Lighthouse Audit | 12/7 코드·로컬 시험 완료, $0.02/페이지 예정 |

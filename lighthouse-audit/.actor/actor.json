@@ -1,0 +1,29 @@
+{
+  "actorSpecification": 1,
+  "name": "bulk-lighthouse-audit",
+  "title": "Bulk Lighthouse Audit — PageSpeed, SEO & Core Web Vitals",
+  "description": "Run Google Lighthouse on many URLs at once. Get performance, SEO, accessibility and best-practices scores, Core Web Vitals and the top issues to fix for every page, plus a full HTML report link.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Scores",
+          "transformation": { "fields": ["url", "device", "performance", "seo", "accessibility", "bestPractices", "lcpMs", "cls", "tbtMs", "topIssues", "reportUrl", "status", "error"] },
+          "display": {
+            "component": "table",
+            "properties": {
+              "reportUrl": { "label": "Full report", "format": "link" },
+              "topIssues": { "label": "Top issues", "format": "array" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
