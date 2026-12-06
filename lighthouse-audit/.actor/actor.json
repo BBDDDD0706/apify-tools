@@ -14,16 +14,43 @@
       "views": {
         "overview": {
           "title": "Scores",
-          "transformation": { "fields": ["url", "device", "performance", "seo", "accessibility", "bestPractices", "lcpMs", "cls", "tbtMs", "topIssues", "reportUrl", "status", "error"] },
+          "transformation": {
+            "fields": [
+              "url",
+              "device",
+              "performance",
+              "seo",
+              "accessibility",
+              "bestPractices",
+              "lcpMs",
+              "cls",
+              "tbtMs",
+              "topIssues",
+              "reportUrl",
+              "status",
+              "error"
+            ]
+          },
           "display": {
             "component": "table",
             "properties": {
-              "reportUrl": { "label": "Full report", "format": "link" },
-              "topIssues": { "label": "Top issues", "format": "array" }
+              "reportUrl": {
+                "label": "Full report",
+                "format": "link"
+              },
+              "topIssues": {
+                "label": "Top issues",
+                "format": "array"
+              }
             }
           }
         }
       }
     }
+  },
+  "defaultRunOptions": {
+    "build": "latest",
+    "memoryMbytes": 4096,
+    "timeoutSecs": 3600
   }
 }

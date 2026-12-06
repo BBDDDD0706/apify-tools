@@ -48,7 +48,7 @@ const {
     maxIssues = 10,
     saveHtmlReport = true,
     saveJsonReport = false,
-    timeoutSecs = 120,
+    timeoutSecs = 180,
 } = input;
 
 const list = (Array.isArray(urls) ? urls : [urls])
@@ -66,11 +66,14 @@ const devicesToRun = device === 'both' ? ['mobile', 'desktop'] : [device === 'de
 
 const store = await Actor.openKeyValueStore();
 const storeId = store.id;
-const port = 9222 + Math.floor(Math.random() * 500);
-const browser = await chromium.launch({
-    headless: true,
-    args: [`--remote-debugging-port=${port}`, '--no-sandbox', '--disable-dev-shm-usage'],
-});
+let port = 9222 + Math.floor(Math.random() * 500);
+async function launch() {
+    port += 1;
+    return chromium.launch({
+        headless: true,
+        args: [`--remote-debugging-port=${port}`, '--no-sandbox', '--disable-dev-shm-usage'],
+    });
+}
 
 log.info(`Auditing ${targets.length} URL(s) on ${devicesToRun.join(' + ')} — categories: ${cats.join(', ')}`);
 
@@ -84,7 +87,10 @@ for (const url of targets) {
         if (stopped) break;
         const i = index++;
         const row = { url, device: dev, status: 'failed' };
+        // Fresh browser per audit: a timed-out audit is killed with its browser and cannot overlap the next one.
+        let browser = null;
         try {
+            browser = await launch();
             const flags = { port, output: ['json', 'html'], logLevel: 'error', onlyCategories: cats, maxWaitForLoad: 45000 };
             const config = dev === 'desktop' ? desktopConfig : undefined;
             const result = await withTimeout(lighthouse(url, flags, config), timeoutSecs * 1000);
@@ -138,12 +144,13 @@ for (const url of targets) {
             failed++;
             row.error = String(err?.message || err).slice(0, 500);
             log.warning(`Failed ${url} (${dev}): ${row.error}`);
+        } finally {
+            await browser?.close().catch(() => {});
         }
         await Actor.pushData(row);
         log.info(`[${index}/${targets.length * devicesToRun.length}] ${url} (${dev}) → ${row.status}${row.performance != null ? ` perf ${row.performance}` : ''}`);
     }
 }
 
-await browser.close();
 await Actor.setStatusMessage(`Done: ${ok} audited, ${failed} failed${stopped ? ' (stopped at max charge)' : ''}.`, { isStatusMessageTerminal: true });
 await Actor.exit();

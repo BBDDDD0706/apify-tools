@@ -8,15 +8,26 @@
       "type": "array",
       "description": "Pages to audit. One Lighthouse run per URL (and per device if you pick both). You can paste plain domains; https:// is added for you.",
       "editor": "stringList",
-      "prefill": ["https://apify.com", "https://example.com"]
+      "prefill": [
+        "https://apify.com",
+        "https://example.com"
+      ]
     },
     "device": {
       "title": "Device",
       "type": "string",
       "description": "Mobile uses Lighthouse's default throttled mobile profile (same as PageSpeed Insights mobile). Both = two audits per URL.",
       "editor": "select",
-      "enum": ["mobile", "desktop", "both"],
-      "enumTitles": ["Mobile", "Desktop", "Both (2 audits per URL)"],
+      "enum": [
+        "mobile",
+        "desktop",
+        "both"
+      ],
+      "enumTitles": [
+        "Mobile",
+        "Desktop",
+        "Both (2 audits per URL)"
+      ],
       "default": "mobile"
     },
     "categories": {
@@ -24,8 +35,27 @@
       "type": "array",
       "description": "Lighthouse categories to score. Fewer categories run slightly faster.",
       "editor": "select",
-      "items": { "type": "string", "enum": ["performance", "seo", "accessibility", "best-practices"], "enumTitles": ["Performance", "SEO", "Accessibility", "Best practices"] },
-      "default": ["performance", "seo", "accessibility", "best-practices"]
+      "items": {
+        "type": "string",
+        "enum": [
+          "performance",
+          "seo",
+          "accessibility",
+          "best-practices"
+        ],
+        "enumTitles": [
+          "Performance",
+          "SEO",
+          "Accessibility",
+          "Best practices"
+        ]
+      },
+      "default": [
+        "performance",
+        "seo",
+        "accessibility",
+        "best-practices"
+      ]
     },
     "maxIssues": {
       "title": "Top issues per page",
@@ -53,8 +83,10 @@
       "description": "An audit that takes longer is marked as failed and is not charged.",
       "minimum": 30,
       "maximum": 300,
-      "default": 120
+      "default": 180
     }
   },
-  "required": ["urls"]
+  "required": [
+    "urls"
+  ]
 }
