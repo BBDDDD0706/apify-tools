@@ -6,9 +6,12 @@
     "fileUrls": {
       "title": "File URLs",
       "type": "array",
-      "description": "Direct links to PDF or image files (PNG, JPG, TIFF, WEBP, GIF, BMP). Up to 100 MB each. Use links you are allowed to process (your own files, public documents, Google Drive/Dropbox direct-download links).",
+      "description": "Direct links to PDF or image files (PNG, JPG, TIFF, WEBP, GIF, BMP), up to 100 MB each. Dropbox: add ?dl=1. Google Drive: https://drive.google.com/uc?export=download&id=FILE_ID. Process only files you are allowed to use.",
       "editor": "stringList",
-      "prefill": ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"]
+      "prefill": [
+        "https://raw.githubusercontent.com/bbdddd0706/apify-tools/main/document-ocr/samples/sample.pdf"
+      ],
+      "maxItems": 500
     },
     "languages": {
       "title": "OCR languages",
@@ -17,18 +20,70 @@
       "editor": "select",
       "items": {
         "type": "string",
-        "enum": ["eng", "kor", "jpn", "chi_sim", "chi_tra", "deu", "fra", "spa", "por", "ita", "nld", "pol", "rus", "ukr", "tur", "vie", "ind", "ara", "hin"],
-        "enumTitles": ["English", "Korean", "Japanese", "Chinese (Simplified)", "Chinese (Traditional)", "German", "French", "Spanish", "Portuguese", "Italian", "Dutch", "Polish", "Russian", "Ukrainian", "Turkish", "Vietnamese", "Indonesian", "Arabic", "Hindi"]
+        "enum": [
+          "eng",
+          "kor",
+          "jpn",
+          "chi_sim",
+          "chi_tra",
+          "deu",
+          "fra",
+          "spa",
+          "por",
+          "ita",
+          "nld",
+          "pol",
+          "rus",
+          "ukr",
+          "tur",
+          "vie",
+          "ind",
+          "ara",
+          "hin"
+        ],
+        "enumTitles": [
+          "English",
+          "Korean",
+          "Japanese",
+          "Chinese (Simplified)",
+          "Chinese (Traditional)",
+          "German",
+          "French",
+          "Spanish",
+          "Portuguese",
+          "Italian",
+          "Dutch",
+          "Polish",
+          "Russian",
+          "Ukrainian",
+          "Turkish",
+          "Vietnamese",
+          "Indonesian",
+          "Arabic",
+          "Hindi"
+        ]
       },
-      "default": ["eng"]
+      "default": [
+        "eng"
+      ],
+      "minItems": 1,
+      "maxItems": 4
     },
     "ocrMode": {
       "title": "OCR mode",
       "type": "string",
       "description": "Auto: read the PDF text layer and OCR only pages without text (cheapest, most accurate). Always: OCR every page. Never: text layer only, no OCR.",
       "editor": "select",
-      "enum": ["auto", "always", "never"],
-      "enumTitles": ["Auto (recommended)", "Always OCR", "Never OCR"],
+      "enum": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "enumTitles": [
+        "Auto (recommended)",
+        "Always OCR",
+        "Never OCR"
+      ],
       "default": "auto"
     },
     "maxPagesPerFile": {
@@ -36,7 +91,7 @@
       "type": "integer",
       "description": "Stop after this many pages in each PDF. You are charged only for processed pages.",
       "minimum": 1,
-      "maximum": 2000,
+      "maximum": 500,
       "default": 200
     },
     "dpi": {
@@ -49,12 +104,22 @@
     },
     "pageSegmentation": {
       "title": "Page layout",
-      "type": "integer",
+      "type": "string",
       "description": "Tesseract page segmentation. 3 = automatic (default), 4 = single column, 6 = single block (receipts), 11 = sparse text (forms, labels).",
       "editor": "select",
-      "enum": [3, 4, 6, 11],
-      "enumTitles": ["Automatic", "Single column", "Single block (receipts)", "Sparse text (forms, labels)"],
-      "default": 3
+      "enum": [
+        "3",
+        "4",
+        "6",
+        "11"
+      ],
+      "enumTitles": [
+        "Automatic",
+        "Single column",
+        "Single block (receipts)",
+        "Sparse text (forms, labels)"
+      ],
+      "default": "3"
     },
     "keepLayout": {
       "title": "Keep PDF layout",
@@ -69,5 +134,7 @@
       "default": true
     }
   },
-  "required": ["fileUrls"]
+  "required": [
+    "fileUrls"
+  ]
 }

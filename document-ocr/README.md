@@ -7,15 +7,15 @@ Turn PDFs and images into clean text in bulk. Paste file links, pick languages, 
 - **19 OCR languages**: English, Korean, Japanese, Chinese (Simplified/Traditional), German, French, Spanish, Portuguese, Italian, Dutch, Polish, Russian, Ukrainian, Turkish, Vietnamese, Indonesian, Arabic, Hindi. Mix up to 4.
 - **Confidence scores**: every OCRed page gets Tesseract's average word confidence, so you can flag bad scans automatically.
 - **No third-party AI APIs**: everything runs inside the Actor with open-source Tesseract 5 and Poppler. Your documents are not sent anywhere else.
-- **Fair pricing**: you pay per processed page, never for failed files.
+- **Fair pricing**: you pay per page that returns text. Failed files, failed pages and empty pages are free.
 
 ## Input
 | Field | What it does |
 |---|---|
-| File URLs | Direct links to PDF, PNG, JPG, TIFF, WEBP, GIF or BMP (≤100 MB each) |
+| File URLs | Direct links to PDF, PNG, JPG, TIFF, WEBP, GIF or BMP (≤100 MB, ≤60 megapixels). Dropbox: add `?dl=1`. Google Drive: `https://drive.google.com/uc?export=download&id=FILE_ID` |
 | OCR languages | Up to 4 languages used on scanned pages |
 | OCR mode | Auto (recommended), Always OCR, Never OCR |
-| Max pages per file | Safety cap per PDF (default 200) |
+| Max pages per file | Safety cap per PDF (default 200, max 500) |
 | OCR resolution | 300 DPI default, 400 for tiny print |
 | Page layout | Automatic, single column, single block (receipts), sparse text (forms) |
 | Keep PDF layout | Preserve columns and spacing from text-layer PDFs (tables) |
@@ -37,11 +37,11 @@ Turn PDFs and images into clean text in bulk. Paste file links, pick languages, 
   "pages": [{ "page": 1, "method": "text-layer", "confidence": null, "text": "..." }]
 }
 ```
-Failed files get `status: "failed"` and an `error` message, and are not charged.
+Failed files get `status: "failed"` and an `error`; files where some pages failed get `status: "partial"` with `failedPages`. Failed and empty pages are not charged. Very long documents may omit the per-page array (`pagesOmitted: true`); the full text is always in `textFileUrl`.
 
 ## Pricing (pay per event)
 - **Text-layer page**: a PDF page read from its embedded text.
-- **OCR page**: a scanned PDF page or an image run through OCR.
+- **OCR page**: a scanned PDF page or an image run through OCR. A multi-page TIFF counts one OCR page per page.
 See the Pricing tab for current prices. Use "Max pages per file" and the run's spending limit to cap cost.
 
 ## Tips

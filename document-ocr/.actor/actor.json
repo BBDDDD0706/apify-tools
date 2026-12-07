@@ -14,11 +14,33 @@
       "views": {
         "overview": {
           "title": "Documents",
-          "transformation": { "fields": ["source", "status", "fileType", "totalPages", "pagesProcessed", "ocrPages", "avgOcrConfidence", "characters", "textFileUrl", "text", "error"] },
-          "display": { "component": "table", "properties": { "textFileUrl": { "label": "Text file", "format": "link" } } }
+          "transformation": {
+            "fields": [
+              "source",
+              "status",
+              "fileType",
+              "totalPages",
+              "pagesProcessed",
+              "ocrPages",
+              "avgOcrConfidence",
+              "characters",
+              "textFileUrl",
+              "text",
+              "error"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "textFileUrl": {
+                "label": "Text file",
+                "format": "link"
+              }
+            }
+          }
         }
       }
     }
   },
-  "defaultRunOptions": { "build": "latest", "memoryMbytes": 2048, "timeoutSecs": 3600 }
+  "minMemoryMbytes": 1024
 }

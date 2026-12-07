@@ -9,7 +9,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /usr/src/app
 COPY package*.json ./
-RUN npm --quiet set progress=false && npm install --omit=dev --omit=optional && rm -rf ~/.npm
+RUN npm --quiet set progress=false && npm ci --omit=dev --omit=optional && rm -rf ~/.npm
 COPY . ./
+RUN chown -R node:node /usr/src/app
+USER node
 ENV OMP_THREAD_LIMIT=1
 CMD ["node", "src/main.js"]
