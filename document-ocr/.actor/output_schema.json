@@ -1,0 +1,8 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Document to Text output",
+  "properties": {
+    "results": { "type": "string", "title": "Extracted text (dataset)", "template": "{{links.apiDefaultDatasetUrl}}/items" },
+    "files": { "type": "string", "title": "Plain-text files (key-value store)", "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys" }
+  }
+}
