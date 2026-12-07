@@ -1,0 +1,24 @@
+{
+  "actorSpecification": 1,
+  "name": "document-ocr-text",
+  "title": "Document to Text — PDF & Image OCR (19 languages)",
+  "description": "Extract text from PDFs and images in bulk. Uses the PDF text layer when it exists and OCRs scanned pages with Tesseract 5. 19 languages incl. Korean, Japanese, Chinese. Per-page confidence, plain-text file per document. No third-party APIs.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Documents",
+          "transformation": { "fields": ["source", "status", "fileType", "totalPages", "pagesProcessed", "ocrPages", "avgOcrConfidence", "characters", "textFileUrl", "text", "error"] },
+          "display": { "component": "table", "properties": { "textFileUrl": { "label": "Text file", "format": "link" } } }
+        }
+      }
+    }
+  },
+  "defaultRunOptions": { "build": "latest", "memoryMbytes": 2048, "timeoutSecs": 3600 }
+}
