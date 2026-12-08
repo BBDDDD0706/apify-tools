@@ -13,8 +13,8 @@ Turn audio and video files into text and subtitles in bulk. Paste file links or 
 ## Pricing (pay per event)
 | Mode | Model | Price |
 |---|---|---|
-| Fast | Whisper base | $0.006 per audio minute ($0.36 per hour) |
-| Accurate | Whisper small | $0.015 per audio minute ($0.90 per hour) |
+| Fast | Whisper base | $0.012 per audio minute ($0.72 per hour) |
+| Accurate | Whisper small | $0.03 per audio minute ($1.80 per hour) |
 
 Billing counts the whole decoded audio length (including pauses), rounded up to the next minute per file. Translate-to-English always uses the Accurate model.
 
