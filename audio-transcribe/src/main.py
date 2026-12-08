@@ -184,7 +184,11 @@ def to_vtt(segs: list[dict]) -> str:
 
 
 def transcribe(model, wav: str, language: str | None, task: str, vad: bool, beam: int) -> tuple[list[dict], str, float]:
-    seg_iter, info = model.transcribe(wav, language=language or None, task=task, vad_filter=vad,
+    import numpy as np  # noqa: PLC0415
+    with open(wav, 'rb') as f:
+        f.seek(44)  # our ffmpeg writes a plain 44-byte PCM WAV header
+        audio = np.frombuffer(f.read(), dtype=np.int16).astype(np.float32) / 32768.0
+    seg_iter, info = model.transcribe(audio, language=language or None, task=task, vad_filter=vad,
                                       beam_size=beam, condition_on_previous_text=False)
     segs = [{'start': round(s.start, 2), 'end': round(s.end, 2), 'text': s.text.strip()} for s in seg_iter if s.text.strip()]
     return segs, info.language, info.language_probability
