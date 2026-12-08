@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Audio & Video Transcriber output",
+  "description": "One dataset row per file with the transcript, timestamped segments and links to SRT, VTT and TXT files.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Transcripts (dataset)",
+      "description": "One row per file: source, language, durationSec, text, segments, srtUrl, vttUrl, txtUrl, status, error.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "files": {
+      "type": "string",
+      "title": "Subtitle and text files",
+      "description": "SRT, VTT and TXT files for every transcribed file.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "actorSpecification": 1,
+  "name": "audio-video-transcriber",
+  "title": "Audio & Video Transcriber — Whisper to Text, SRT, VTT",
+  "description": "Transcribe audio and video files and podcast RSS feeds to text, SRT and VTT subtitles with timestamps. Open-source Whisper runs inside the Actor: 99 languages, auto-detect, translate to English. No third-party APIs. Pay only per transcribed minute.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Transcripts",
+          "transformation": {
+            "fields": ["source", "title", "status", "language", "durationSec", "billedMinutes", "text", "srtUrl", "vttUrl", "txtUrl", "error"]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "srtUrl": { "label": "SRT", "format": "link" },
+              "vttUrl": { "label": "VTT", "format": "link" },
+              "txtUrl": { "label": "TXT", "format": "link" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "minMemoryMbytes": 2048
+}

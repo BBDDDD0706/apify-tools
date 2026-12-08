@@ -8,4 +8,5 @@ Apify Store에 올리는 유료(이벤트당 과금) 도구들. 계획: /mnt/pro
 |---|---|---|
 | website-screenshot | Website Screenshot Pro (budle-tools/website-screenshot-pro) | 12/7 스토어 공개, $1.50/1,000장 |
 | lighthouse-audit | Bulk Lighthouse Audit (budle-tools/bulk-lighthouse-audit) | 12/7 공개, $0.025/페이지, 기본 4GB(콘솔 설정) |
-| document-ocr | Document to Text — PDF & Image OCR (budle-tools/document-ocr-text) | 12/7 코드·로컬 시험 완료, 공개 대기. PPE text-page $0.0005, ocr-page $0.002 예정 |
+| document-ocr | Document to Text — PDF & Image OCR (budle-tools/document-ocr-text) | 12/7 공개, PPE text-page $0.0005, ocr-page $0.002 |
+| audio-transcribe | Audio & Video Transcriber (budle-tools/audio-video-transcriber) | 12/8 코드·로컬 시험(모델 대역) 완료, 공개 대기. PPE minute-fast $0.004, minute-accurate $0.009 예정 |
