@@ -25,7 +25,7 @@ from defusedxml import ElementTree as ET
 
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB
 HARD_MAX_MINUTES = 240
-UA = 'Mozilla/5.0 (compatible; audio-transcriber-actor/0.1)'
+UA = 'AudioTranscriberActor/0.1 (+https://apify.com/budle-tools/audio-video-transcriber; bot)'
 MODELS = {'fast': ('base', 'minute-fast'), 'accurate': ('small', 'minute-accurate')}
 # Platforms whose terms forbid downloading media: refuse instead of scraping them.
 BLOCKED_HOSTS = ('youtube.com', 'youtu.be', 'tiktok.com', 'instagram.com', 'facebook.com', 'fb.watch',
