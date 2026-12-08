@@ -29,5 +29,6 @@
       }
     }
   },
-  "minMemoryMbytes": 2048
+  "minMemoryMbytes": 4096,
+  "defaultMemoryMbytes": 4096
 }

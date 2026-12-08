@@ -6,10 +6,10 @@
     "fileUrls": {
       "title": "Audio / video file URLs",
       "type": "array",
-      "description": "Direct links to audio or video files (MP3, M4A, WAV, OGG, OPUS, FLAC, AAC, MP4, MOV, WEBM, MKV...), up to 1 GB and 4 hours each. Google Drive and Dropbox share links are converted automatically. YouTube, TikTok, Instagram and other platform page links are NOT supported (their terms forbid downloading). Process only files you are allowed to use.",
+      "description": "Direct links to audio or video files (MP3, M4A, WAV, OGG, OPUS, FLAC, AAC, MP4, MOV, WEBM, MKV...), up to 1 GB and 4 hours each, 200 per run. Google Drive and Dropbox share links are converted automatically. YouTube, TikTok, Instagram and other platform page links are NOT supported (their terms forbid downloading). Process only files you are allowed to use.",
       "editor": "stringList",
       "prefill": ["https://upload.wikimedia.org/wikipedia/commons/7/77/Booker_T._Washington,_Speech,_1895.ogg"],
-      "maxItems": 500
+      "maxItems": 200
     },
     "podcastFeeds": {
       "title": "Podcast RSS feeds",
@@ -29,7 +29,7 @@
     "model": {
       "title": "Accuracy",
       "type": "string",
-      "description": "Fast uses Whisper base (good for clear speech, cheapest). Accurate uses Whisper small (better on accents, noise, non-English); priced per minute higher.",
+      "description": "Fast uses Whisper base (good for clear speech, cheapest). Accurate uses Whisper small (better on accents, noise, non-English); priced higher per minute. Translate always uses Accurate.",
       "editor": "select",
       "enum": ["fast", "accurate"],
       "enumTitles": ["Fast (Whisper base)", "Accurate (Whisper small)"],

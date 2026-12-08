@@ -17,11 +17,11 @@ import shutil
 import socket
 import subprocess
 import tempfile
-import xml.etree.ElementTree as ET
 from urllib.parse import parse_qs, urljoin, urlparse
 
 import httpx
 from apify import Actor
+from defusedxml import ElementTree as ET
 
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB
 HARD_MAX_MINUTES = 240
@@ -83,6 +83,8 @@ def assert_public_url(u: str, allow_private: bool = False) -> None:
 async def fetch(client: httpx.AsyncClient, url: str, allow_private: bool, stream_to: str | None = None) -> tuple[str, bytes | None]:
     """GET with manual redirects (each hop checked). Returns (final_url, body or None if streamed)."""
     for _ in range(8):
+        if blocked_platform(url):
+            raise ValueError('Links to YouTube, TikTok, Instagram and similar platforms are not supported (their terms forbid downloading). Use a direct link to your own file.')
         await asyncio.to_thread(assert_public_url, url, allow_private)
         req = client.build_request('GET', url, headers={'user-agent': UA})
         resp = await client.send(req, stream=True)
@@ -143,19 +145,26 @@ def parse_feed(xml: bytes, limit: int) -> list[dict]:
 
 # ---------- media ----------
 def probe_duration(path: str) -> float:
-    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
+    r = subprocess.run(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-show_entries',
+                        'format=format_name,duration', '-of', 'default=nw=1', path],
                        capture_output=True, text=True, timeout=120)
+    info = dict(line.split('=', 1) for line in r.stdout.strip().splitlines() if '=' in line)
+    if set((info.get('format_name') or '').split(',')) & {'hls', 'dash', 'concat', 'sdp', 'ffconcat', 'tee'}:
+        raise ValueError('Playlists and stream manifests are not supported; link the media file itself')
     try:
-        return float(r.stdout.strip())
+        return float(info.get('duration', ''))
     except ValueError:
         raise ValueError('Not a readable audio or video file') from None
 
 
-def to_wav(src: str, dst: str) -> None:
-    r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '1', '-ar', '16000',
-                        '-f', 'wav', dst], capture_output=True, text=True, timeout=3600)
+def to_wav(src: str, dst: str, max_sec: int) -> float:
+    """Decode to 16 kHz mono PCM (at most max_sec + 1 s). Returns the real decoded duration in seconds."""
+    r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file', '-y', '-i', src, '-vn',
+                        '-ac', '1', '-ar', '16000', '-t', str(max_sec + 1), '-c:a', 'pcm_s16le', '-f', 'wav', dst],
+                       capture_output=True, text=True, timeout=3600)
     if r.returncode != 0 or not os.path.exists(dst):
         raise ValueError('Could not decode audio: ' + (r.stderr.strip().splitlines() or ['no audio stream'])[-1][:300])
+    return max(0.0, (os.path.getsize(dst) - 44) / 32000)
 
 
 def ts(sec: float, sep: str) -> str:
@@ -174,9 +183,9 @@ def to_vtt(segs: list[dict]) -> str:
     return 'WEBVTT\n\n' + '\n'.join(f"{ts(s['start'], '.')} --> {ts(s['end'], '.')}\n{s['text']}\n" for s in segs)
 
 
-def transcribe(model, wav: str, language: str | None, task: str, vad: bool) -> tuple[list[dict], str, float]:
+def transcribe(model, wav: str, language: str | None, task: str, vad: bool, beam: int) -> tuple[list[dict], str, float]:
     seg_iter, info = model.transcribe(wav, language=language or None, task=task, vad_filter=vad,
-                                      beam_size=5, condition_on_previous_text=False)
+                                      beam_size=beam, condition_on_previous_text=False)
     segs = [{'start': round(s.start, 2), 'end': round(s.end, 2), 'text': s.text.strip()} for s in seg_iter if s.text.strip()]
     return segs, info.language, info.language_probability
 
@@ -195,7 +204,15 @@ async def main() -> None:
         model_key = inp.get('model') if inp.get('model') in MODELS else 'fast'
         model_name, event = MODELS[model_key]
         task = 'translate' if inp.get('task') == 'translate' else 'transcribe'
-        language = (inp.get('language') or '').strip().lower()[:3] or None
+        language = (inp.get('language') or '').strip().lower().replace('_', '-').split('-')[0] or None
+        from faster_whisper.tokenizer import _LANGUAGE_CODES  # noqa: PLC0415
+        if language and language not in _LANGUAGE_CODES:
+            await Actor.fail(status_message=f'Unknown language code "{language}". Use an ISO 639-1 code like en, es, ko, or leave empty.')
+            return
+        if task == 'translate':
+            model_key = 'accurate'  # base translates poorly
+            model_name, event = MODELS[model_key]
+        beam = 1 if model_key == 'fast' else 5
         include_segments = inp.get('includeSegments', True) is not False
         vad = inp.get('vadFilter', True) is not False
         max_min = max(1, min(HARD_MAX_MINUTES, int(inp.get('maxMinutesPerFile') or HARD_MAX_MINUTES)))
@@ -209,7 +226,7 @@ async def main() -> None:
                 seen.add(u)
                 jobs.append({'source': u, 'title': None})
 
-        async with httpx.AsyncClient(timeout=httpx.Timeout(60, read=300), follow_redirects=False) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(60, read=300), follow_redirects=False, trust_env=False) as client:
             for f in (inp.get('podcastFeeds') or [])[:50]:
                 f = str(f or '').strip()
                 if not re.match(r'^https?://', f, re.I):
@@ -227,7 +244,7 @@ async def main() -> None:
                     Actor.log.warning(f'{f}: {e}')
                     await Actor.push_data({'source': f, 'status': 'failed', 'error': f'Feed: {e}'})
 
-            jobs = jobs[:500]
+            jobs = jobs[:200]
             if not jobs:
                 await Actor.fail(status_message='Add at least one audio/video file URL or podcast RSS feed.')
                 return
@@ -238,42 +255,55 @@ async def main() -> None:
             from faster_whisper import WhisperModel  # imported late: heavy
             model = await asyncio.to_thread(WhisperModel, model_name, device='cpu', compute_type='int8', cpu_threads=threads)
             store = await Actor.open_key_value_store()
+            state = await Actor.use_state({'done': []})  # survives migrations: never redo or re-charge a file
+            done = set(state['done'])
+            charging = Actor.get_charging_manager()
+            run_id = os.environ.get('ACTOR_RUN_ID') or 'local'
             limit_hit = False
 
             for i, job in enumerate(jobs):
+                if i in done:
+                    continue
                 src = job['source']
                 row = {'source': src, 'title': job.get('title'), 'feed': job.get('feed')}
                 if limit_hit:
                     await Actor.push_data({**row, 'status': 'skipped', 'error': 'Spending limit reached'})
+                    state['done'] = sorted(done | {i}); done.add(i)
                     continue
                 d = tempfile.mkdtemp(prefix='aud-')
+                billed = 0
                 try:
-                    if blocked_platform(src):
-                        raise ValueError('Links to YouTube, TikTok, Instagram and similar platforms are not supported (their terms forbid downloading). Use a direct link to your own file.')
                     raw = os.path.join(d, 'in.bin')
                     await fetch(client, normalize_share_link(src), allow_private, stream_to=raw)
-                    dur = await asyncio.to_thread(probe_duration, raw)
-                    if dur <= 0:
-                        raise ValueError('File has no audio')
-                    if dur > max_min * 60:
-                        raise ValueError(f'File is {dur / 60:.1f} min, longer than the {max_min}-minute limit (not charged)')
+                    claimed = await asyncio.to_thread(probe_duration, raw)
+                    if claimed > max_min * 60 + 5:
+                        raise ValueError(f'File is {claimed / 60:.1f} min, longer than the {max_min}-minute limit (not charged)')
                     wav = os.path.join(d, 'a.wav')
-                    await asyncio.to_thread(to_wav, raw, wav)
+                    dur = await asyncio.to_thread(to_wav, raw, wav, max_min * 60)
                     os.remove(raw)
-                    segs, lang, prob = await asyncio.to_thread(transcribe, model, wav, language, task, vad)
-                    text = ' '.join(s['text'] for s in segs).strip()
+                    if dur < 0.5:
+                        raise ValueError('File has no audio (not charged)')
+                    if dur > max_min * 60 + 0.5:
+                        raise ValueError(f'Audio is longer than the {max_min}-minute limit (not charged)')
                     minutes = math.ceil(dur / 60)
-                    billed = 0
-                    if text:  # empty transcripts are free
-                        r = await Actor.charge(event, count=minutes)
+                    room = charging.calculate_max_event_charge_count_within_limit(event)
+                    if room is not None and room < minutes:
+                        limit_hit = True
+                        raise ValueError(f'Spending limit reached: this file needs {minutes} min, budget left for {room} (not charged)')
+                    segs, lang, prob = await asyncio.to_thread(transcribe, model, wav, language, task, vad, beam)
+                    text = ' '.join(s['text'] for s in segs).strip()
+                    key = key_for(src, i)
+                    urls = {}
+                    for ext, body, ctype in (('srt', to_srt(segs), 'application/x-subrip; charset=utf-8'),
+                                             ('vtt', to_vtt(segs), 'text/vtt; charset=utf-8'),
+                                             ('txt', text, 'text/plain; charset=utf-8')):
+                        await store.set_value(f'{key}.{ext}', body, content_type=ctype)
+                        urls[ext] = await store.get_public_url(f'{key}.{ext}')
+                    if text:  # files are saved first; empty transcripts are free
+                        r = await Actor.charge(event, count=minutes, idempotency_key=f'{run_id}-{i}')
                         billed = r.charged_count
                         if r.event_charge_limit_reached:
                             limit_hit = True
-                    key = key_for(src, i)
-                    await store.set_value(f'{key}.srt', to_srt(segs), content_type='application/x-subrip; charset=utf-8')
-                    await store.set_value(f'{key}.vtt', to_vtt(segs), content_type='text/vtt; charset=utf-8')
-                    await store.set_value(f'{key}.txt', text, content_type='text/plain; charset=utf-8')
-                    base = await store.get_public_url(f'{key}.srt')
                     await Actor.push_data({
                         **row,
                         'status': 'ok' if text else 'empty',
@@ -286,13 +316,15 @@ async def main() -> None:
                         'characters': len(text),
                         'text': text if len(text) <= 100000 else text[:100000] + ' [...truncated, see txtUrl]',
                         'segments': segs if include_segments and len(segs) <= 5000 else None,
-                        'srtUrl': base,
-                        'vttUrl': base[:-4] + '.vtt',
-                        'txtUrl': base[:-4] + '.txt',
+                        'srtUrl': urls['srt'],
+                        'vttUrl': urls['vtt'],
+                        'txtUrl': urls['txt'],
                     })
                     Actor.log.info(f'{src}: {dur / 60:.1f} min, {len(segs)} segments, language {lang}')
                 except Exception as e:  # noqa: BLE001
                     Actor.log.warning(f'{src}: {e}')
-                    await Actor.push_data({**row, 'status': 'failed', 'error': str(e)[:500]})
+                    await Actor.push_data({**row, 'status': 'failed', 'billedMinutes': billed, 'error': str(e)[:500]})
                 finally:
                     shutil.rmtree(d, ignore_errors=True)
+                    done.add(i)
+                    state['done'] = sorted(done)

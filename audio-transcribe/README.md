@@ -8,18 +8,20 @@ Turn audio and video files into text and subtitles in bulk. Paste file links or 
 - **Subtitles included**: SRT and VTT for every file, plus segment timestamps in the dataset.
 - **Podcast RSS feeds**: give a feed URL, the newest episodes are transcribed.
 - **Google Drive and Dropbox share links** work as-is.
-- **Fair pricing**: you pay per started minute of audio that produced a transcript. Failed, skipped and silent files are free.
+- **Fair pricing**: you pay per started minute of the file's decoded audio, only when a transcript was produced. Failed, skipped and fully silent files are free.
 
 ## Pricing (pay per event)
 | Mode | Model | Price |
 |---|---|---|
-| Fast | Whisper base | $0.004 per audio minute ($0.24 per hour) |
-| Accurate | Whisper small | $0.009 per audio minute ($0.54 per hour) |
+| Fast | Whisper base | $0.006 per audio minute ($0.36 per hour) |
+| Accurate | Whisper small | $0.015 per audio minute ($0.90 per hour) |
+
+Billing counts the whole decoded audio length (including pauses), rounded up to the next minute per file. Translate-to-English always uses the Accurate model.
 
 ## Input
 | Field | What it does |
 |---|---|
-| Audio / video file URLs | Direct links to MP3, M4A, WAV, OGG, OPUS, FLAC, AAC, MP4, MOV, WEBM, MKV… up to 1 GB and 4 hours each |
+| Audio / video file URLs | Direct links (or Google Drive / Dropbox share links) to MP3, M4A, WAV, OGG, OPUS, FLAC, AAC, MP4, MOV, WEBM, MKV… up to 1 GB and 4 hours each |
 | Podcast RSS feeds | Feed URLs; the newest N episodes are transcribed |
 | Accuracy | Fast (base) or Accurate (small) |
 | Spoken language | ISO code (en, es, de, ko…) or empty for auto-detect |
@@ -54,7 +56,8 @@ curl -X POST "https://api.apify.com/v2/acts/budle-tools~audio-video-transcriber/
 ```
 
 ## Tips
-- Memory: 4 GB uses 1 CPU core, 8 GB uses 2 (about twice as fast). The price per minute is the same.
+- Memory: 4 GB (default) uses 1 CPU core, 8 GB uses 2 (about twice as fast). The price per minute is the same.
+- Up to 200 files per run; for very long batches raise the run timeout.
 - Accurate mode is worth it for accents, background noise and most non-English audio.
 - Whisper can occasionally invent words in long silence or music; keep **Skip silence** on.
 
