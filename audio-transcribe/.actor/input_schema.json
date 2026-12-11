@@ -1,0 +1,74 @@
+{
+  "title": "Audio & Video Transcriber input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "fileUrls": {
+      "title": "Audio / video file URLs",
+      "type": "array",
+      "description": "Direct links to audio or video files (MP3, M4A, WAV, OGG, OPUS, FLAC, AAC, MP4, MOV, WEBM, MKV...), up to 1 GB and 4 hours each, 200 per run. Google Drive and Dropbox share links are converted automatically. YouTube, TikTok, Instagram and other platform page links are NOT supported (their terms forbid downloading). Process only files you are allowed to use.",
+      "editor": "stringList",
+      "prefill": ["https://upload.wikimedia.org/wikipedia/commons/7/77/Booker_T._Washington,_Speech,_1895.ogg"],
+      "maxItems": 200
+    },
+    "podcastFeeds": {
+      "title": "Podcast RSS feeds",
+      "type": "array",
+      "description": "Podcast RSS feed URLs. The newest episodes (see 'Episodes per feed') are transcribed from their public audio enclosures.",
+      "editor": "stringList",
+      "maxItems": 50
+    },
+    "episodesPerFeed": {
+      "title": "Episodes per feed",
+      "type": "integer",
+      "description": "How many of the newest episodes to transcribe from each podcast feed.",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 100
+    },
+    "model": {
+      "title": "Accuracy",
+      "type": "string",
+      "description": "Fast uses Whisper base (good for clear speech, cheapest). Accurate uses Whisper small (better on accents, noise, non-English); priced higher per minute. Translate always uses Accurate.",
+      "editor": "select",
+      "enum": ["fast", "accurate"],
+      "enumTitles": ["Fast (Whisper base)", "Accurate (Whisper small)"],
+      "default": "fast"
+    },
+    "language": {
+      "title": "Spoken language",
+      "type": "string",
+      "description": "ISO 639-1 code like en, es, de, ko, ja. Leave empty to auto-detect.",
+      "editor": "textfield"
+    },
+    "task": {
+      "title": "Output language",
+      "type": "string",
+      "description": "Transcribe keeps the spoken language. Translate outputs English text from any language.",
+      "editor": "select",
+      "enum": ["transcribe", "translate"],
+      "enumTitles": ["Transcribe (same language)", "Translate to English"],
+      "default": "transcribe"
+    },
+    "includeSegments": {
+      "title": "Include timestamped segments",
+      "type": "boolean",
+      "description": "Add the list of segments (start, end, text) to each dataset row.",
+      "default": true
+    },
+    "vadFilter": {
+      "title": "Skip silence",
+      "type": "boolean",
+      "description": "Skip long silent parts before transcribing (faster, fewer hallucinated words in silence). Billing is always by the file's full duration.",
+      "default": true
+    },
+    "maxMinutesPerFile": {
+      "title": "Max minutes per file",
+      "type": "integer",
+      "description": "Files longer than this are skipped (not charged). Hard limit 240.",
+      "default": 240,
+      "minimum": 1,
+      "maximum": 240
+    }
+  }
+}
